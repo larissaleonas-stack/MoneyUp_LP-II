@@ -7,10 +7,15 @@ node_modules/
 !.env.example
 
 # Prisma migration artifacts
-prisma/migrations
+prisma/migrations/*
+!prisma/migrations/20261027120000_add_gasto_imagem/
+!prisma/migrations/20261027120000_add_gasto_imagem/migration.sql
+!prisma/migrations/20261104120000_add_data_gasto/
+!prisma/migrations/20261104120000_add_data_gasto/migration.sql
 
 # Build output
 dist/
+uploads/
 
 # Local database files
 *.db

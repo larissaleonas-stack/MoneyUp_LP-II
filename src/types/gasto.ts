@@ -5,6 +5,7 @@ export interface GastoCreateInput {
   usuarioId?: number;
   categoriaId: number;
   formaPagamentoId: number;
+  data: Date;
 }
 
 export type AuthenticatedGastoCreateInput = Omit<
@@ -15,12 +16,16 @@ export type AuthenticatedGastoCreateInput = Omit<
 export interface GastoUpdateInput {
   nome?: string;
   valor?: number;
+  imagem?: string | null;
+  data?: Date;
 }
 
 export interface GastoResponse {
   id: number;
   nome: string;
   valor: number;
+  imagem: string | null;
+  data: Date | null;
   usuario: {
     id: number;
     nome: string;

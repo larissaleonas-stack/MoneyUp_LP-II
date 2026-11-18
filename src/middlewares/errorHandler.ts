@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
 import { HttpError } from "../errors/HttpError.js";
+import multer from "multer";
 
 type ErrorResponse = {
   error: string;
@@ -33,6 +34,17 @@ export function errorHandler(
       ...(error.field ? { field: error.field } : {}),
     };
     res.status(error.status).json(payload);
+    return;
+  }
+
+  if (error instanceof multer.MulterError) {
+    const tooLarge = error.code === "LIMIT_FILE_SIZE";
+    res.status(400).json({
+      error: tooLarge
+        ? "O arquivo excede o limite de 2 MB"
+        : "Envie apenas um arquivo no campo 'arquivo'",
+      code: error.code,
+    });
     return;
   }
 

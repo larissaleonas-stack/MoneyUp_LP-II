@@ -1,8 +1,8 @@
 ### Base URL
 @baseUrl = http://localhost:3000
 
-### Variável do token atual
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjE2LCJlbWFpbCI6ImFsdW5vQGV4ZW1wbG8uY29tIiwiaWF0IjoxNzg3NTc3NzM0LCJleHAiOjE3ODc1ODEzMzR9.C-M9rpxsUolgOQsZm3FnUBEIEpXx6wYJhwOrrMfCazw
+### Token dinâmico: execute primeiro o login nomeado loginB32 ao final do arquivo
+@token = {{loginB32.response.body.token}}
 GET {{baseUrl}}/gastos
 
 ### GET usuarios
@@ -14,7 +14,17 @@ GET {{baseUrl}}/categorias
 ### GET formas-pagamento
 GET {{baseUrl}}/formas-pagamento
 
-### POST criar gasto (válido)
+### Extrato de novembro de 2026
+GET {{baseUrl}}/gastos?mes=11&ano=2026
+
+### Extrato de qualquer mês: troque mês e ano
+GET {{baseUrl}}/gastos?mes=10&ano=2025
+
+### Baixar extrato mensal em PDF (requer loginB32 executado)
+GET {{baseUrl}}/gastos/extrato.pdf?mes=11&ano=2026
+Authorization: Bearer {{loginB32.response.body.token}}
+
+### POST criar gasto (válido, com data do lançamento)
 POST {{baseUrl}}/gastos
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -23,7 +33,8 @@ Authorization: Bearer {{token}}
   "nome": "Mercado",
   "valor": 150,
   "categoriaId": 1,
-  "formaPagamentoId": 1
+  "formaPagamentoId": 1,
+  "data": "2026-11-04"
 }
 
 ### POST criar gasto (inválido: campos faltando)
@@ -43,12 +54,48 @@ Authorization: Bearer {{token}}
 
 {
   "nome": "Mercado Atualizado",
-  "valor": 200
+  "valor": 200,
+  "data": "2026-11-03"
 }
 
 ### DELETE gasto
 DELETE {{baseUrl}}/gastos/1
 Authorization: Bearer {{token}}
+
+### B4.1 - upload sem token (esperado: 401)
+POST {{baseUrl}}/gastos/1/imagem
+Content-Type: multipart/form-data; boundary=MoneyUpBoundary
+
+--MoneyUpBoundary
+Content-Disposition: form-data; name="arquivo"; filename="comprovante.png"
+Content-Type: image/png
+
+< ./comprovante.png
+--MoneyUpBoundary--
+
+### B4.1 - upload autenticado (esperado: 201 e caminho em imagem)
+POST {{baseUrl}}/gastos/1/imagem
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=MoneyUpBoundary
+
+--MoneyUpBoundary
+Content-Disposition: form-data; name="arquivo"; filename="comprovante.png"
+Content-Type: image/png
+
+< ./comprovante.png
+--MoneyUpBoundary--
+
+### B4.1 - substituir arquivo existente (esperado: 200, mesmo ID de gasto)
+PUT {{baseUrl}}/gastos/1/imagem
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=MoneyUpBoundary
+
+--MoneyUpBoundary
+Content-Disposition: form-data; name="arquivo"; filename="comprovante-atualizado.png"
+Content-Type: image/png
+
+< ./comprovante-atualizado.png
+--MoneyUpBoundary--
 
 ### AUTENTICAÇÃO - fluxo básico
 
@@ -163,7 +210,8 @@ Authorization: Bearer {{loginB32.response.body.token}}
   "nome": "Gasto de demonstração",
   "valor": 25.5,
   "categoriaId": 1,
-  "formaPagamentoId": 1
+  "formaPagamentoId": 1,
+  "data": "2026-11-04"
 }
 
 ### B3.2 - repetir cadastro acima com o mesmo e-mail (esperado: 409)

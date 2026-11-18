@@ -142,6 +142,7 @@ describe("Gastos API (integração)", () => {
       usuario: "TesteUser",
       categoriaId,
       formaPagamentoId,
+      data: "2026-11-04",
     };
 
     const res = await request(app)
@@ -151,6 +152,115 @@ describe("Gastos API (integração)", () => {
     expect([200, 201]).toContain(res.status);
     expect(res.body).toBeDefined();
     if (res.body && res.body.id) createdId = res.body.id;
+    expect(new Date(res.body.data).toISOString()).toContain("2026-11-04");
+  });
+
+  it("filtra o extrato pelo mês e ano escolhidos", async () => {
+    const novembro = await request(app).get("/gastos?mes=11&ano=2026");
+    const outubro = await request(app).get("/gastos?mes=10&ano=2026");
+
+    expect(novembro.status).toBe(200);
+    expect(novembro.body.map((gasto: { id: number }) => gasto.id)).toContain(
+      createdId,
+    );
+    expect(outubro.status).toBe(200);
+    expect(outubro.body.map((gasto: { id: number }) => gasto.id)).not.toContain(
+      createdId,
+    );
+  });
+
+  it("baixa um PDF válido para o extrato do mês", async () => {
+    const res = await request(app)
+      .get("/gastos/extrato.pdf?mes=11&ano=2026")
+      .set("Authorization", authorization)
+      .buffer(true)
+      .parse((response, callback) => {
+        const chunks: Buffer[] = [];
+        response.on("data", (chunk: Buffer) => chunks.push(chunk));
+        response.on("end", () => callback(null, Buffer.concat(chunks)));
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.headers["content-type"]).toMatch(/application\/pdf/);
+    expect(res.headers["content-disposition"]).toContain("extrato-2026-11.pdf");
+    expect(res.body.subarray(0, 4).toString()).toBe("%PDF");
+  });
+
+  it("exige mês e ano juntos e rejeita mês inválido", async () => {
+    expect((await request(app).get("/gastos?mes=11")).status).toBe(400);
+    expect((await request(app).get("/gastos?mes=13&ano=2026")).status).toBe(
+      400,
+    );
+  });
+
+  it("rejeita upload sem autenticação antes de processar o arquivo", async () => {
+    const res = await request(app)
+      .post(`/gastos/${createdId}/imagem`)
+      .attach("arquivo", Buffer.from("imagem"), {
+        filename: "recibo.png",
+        contentType: "image/png",
+      });
+
+    expect(res.status).toBe(401);
+  });
+
+  it("POST e PUT de imagem preservam o gasto e servem o arquivo", async () => {
+    if (!createdId) throw new Error("Gasto de teste não foi criado");
+    const firstImage = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0y8AAAAASUVORK5CYII=",
+      "base64",
+    );
+    const firstUpload = await request(app)
+      .post(`/gastos/${createdId}/imagem`)
+      .set("Authorization", authorization)
+      .attach("arquivo", firstImage, {
+        filename: "recibo.png",
+        contentType: "image/png",
+      });
+
+    expect(firstUpload.status).toBe(201);
+    expect(firstUpload.body.id).toBe(createdId);
+    expect(firstUpload.body.imagem).toMatch(/^\/uploads\/[\w-]+\.png$/);
+    const firstPath = firstUpload.body.imagem;
+    const servedImage = await request(app).get(firstPath);
+    expect(servedImage.status).toBe(200);
+    expect(servedImage.body).toEqual(firstImage);
+
+    const secondImage = Buffer.from("imagem substituta");
+    const replacement = await request(app)
+      .put(`/gastos/${createdId}/imagem`)
+      .set("Authorization", authorization)
+      .attach("arquivo", secondImage, {
+        filename: "novo.png",
+        contentType: "image/png",
+      });
+
+    expect(replacement.status).toBe(200);
+    expect(replacement.body.id).toBe(createdId);
+    expect(replacement.body.imagem).not.toBe(firstPath);
+    expect((await request(app).get(firstPath)).status).toBe(404);
+    expect((await request(app).get(replacement.body.imagem)).status).toBe(200);
+  });
+
+  it("rejeita tipo de arquivo não permitido e arquivo acima de 2 MB", async () => {
+    if (!createdId) throw new Error("Gasto de teste não foi criado");
+    const unsupported = await request(app)
+      .post(`/gastos/${createdId}/imagem`)
+      .set("Authorization", authorization)
+      .attach("arquivo", Buffer.from("texto"), {
+        filename: "arquivo.txt",
+        contentType: "text/plain",
+      });
+    expect(unsupported.status).toBe(400);
+
+    const tooLarge = await request(app)
+      .post(`/gastos/${createdId}/imagem`)
+      .set("Authorization", authorization)
+      .attach("arquivo", Buffer.alloc(2 * 1024 * 1024 + 1), {
+        filename: "grande.png",
+        contentType: "image/png",
+      });
+    expect(tooLarge.status).toBe(400);
   });
 
   it("POST /gastos com payload inválido retorna 400", async () => {

@@ -1,29 +1,33 @@
 erDiagram
-    User ||--o{ Expense : has
-    Category ||--o{ Expense : classifies
-    PaymentMethod ||--o{ Expense : uses
+    Usuario ||--o{ Gasto : registra
+    Categoria ||--o{ Gasto : classifica
+    FormaPagamento ||--o{ Gasto : pagamento
 
-    User {
+    Usuario {
         int id PK
-        string name
-        string email
+        string nome
+        string email UK
+        string senhaHash
+        datetime criadoEm
     }
 
-    Category {
+    Categoria {
         int id PK
-        string name
+        string nome
     }
 
-    PaymentMethod {
+    FormaPagamento {
         int id PK
-        string name
+        string nome
     }
 
-    Expense {
+    Gasto {
         int id PK
-        string name
-        float value
-        int userId FK
-        int categoryId FK
-        int paymentMethodId FK
+        string nome
+        float valor
+        datetime data "nullable; data da ocorrência"
+        string imagem "nullable; caminho do comprovante"
+        int usuarioId FK
+        int categoriaId FK
+        int formaPagamentoId FK
     }

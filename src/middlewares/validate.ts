@@ -15,7 +15,13 @@ export function validate(schema: ZodType): RequestHandler {
     }
 
     res.locals.validated = result.data;
-    if ("body" in result.data) req.body = result.data.body;
+    if (
+      result.data !== null &&
+      typeof result.data === "object" &&
+      "body" in result.data
+    ) {
+      req.body = result.data.body;
+    }
     next();
   };
 }

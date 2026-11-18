@@ -7,12 +7,19 @@ import type {
 } from "../types/gasto.js";
 
 const gastoModel = {
-  async listar(pagination?: {
-    skip: number;
-    take: number;
-  }): Promise<GastoResponse[]> {
+  async listar(
+    pagination?: {
+      skip: number;
+      take: number;
+    },
+    dateRange?: { start: Date; end: Date },
+  ): Promise<GastoResponse[]> {
     return await prisma.gasto.findMany({
       ...(pagination ?? {}),
+      where: dateRange
+        ? { data: { gte: dateRange.start, lt: dateRange.end } }
+        : undefined,
+      orderBy: [{ data: "desc" }, { id: "desc" }],
       include: {
         usuario: { select: { id: true, nome: true, email: true } },
         categoria: true,
@@ -40,7 +47,20 @@ const gastoModel = {
         usuarioId: data.usuarioId,
         categoriaId: data.categoriaId,
         formaPagamentoId: data.formaPagamentoId,
+        data: data.data,
       },
+      include: {
+        usuario: { select: { id: true, nome: true, email: true } },
+        categoria: true,
+        formaPagamento: true,
+      },
+    });
+  },
+
+  async atualizarImagem(id: number, imagem: string): Promise<GastoResponse> {
+    return await prisma.gasto.update({
+      where: { id },
+      data: { imagem },
       include: {
         usuario: { select: { id: true, nome: true, email: true } },
         categoria: true,
@@ -55,6 +75,8 @@ const gastoModel = {
       data: {
         nome: data.nome,
         valor: data.valor,
+        imagem: data.imagem,
+        data: data.data,
       },
       include: {
         usuario: { select: { id: true, nome: true, email: true } },

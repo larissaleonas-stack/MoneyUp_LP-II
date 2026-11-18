@@ -34,6 +34,10 @@
             <input type="number" id="valor" placeholder="Ex: 150" />
           </div>
           <div class="field">
+            <label for="data">Data do gasto</label>
+            <input type="date" id="data" required />
+          </div>
+          <div class="field">
             <span>Nome do usuário</span>
             <input type="text" id="usuario" placeholder="Ex: Larissa" />
           </div>
@@ -46,6 +50,21 @@
             <span>Forma de pagamento</span>
             <div id="formaGroup" class="option-grid"></div>
             <input type="hidden" id="formaPagamento" />
+          </div>
+          <div class="field">
+            <label for="imagem"
+              >Comprovante (JPEG, PNG, GIF ou WebP, até 2 MB)</label
+            >
+            <input
+              type="file"
+              id="imagem"
+              accept="image/jpeg,image/png,image/gif,image/webp"
+            />
+            <img
+              id="imagemPreview"
+              alt="Pré-visualização do comprovante"
+              hidden
+            />
           </div>
         </div>
 

@@ -39,20 +39,23 @@
             aria-live="polite"
           ></div>
           <div class="button-group">
-            <button class="button primary">Cadastrar</button>
+            <button class="button primary" type="submit">
+              Criar conta e entrar
+            </button>
             <a href="login.html" class="button outline">Já tenho conta</a>
           </div>
         </form>
       </section>
     </main>
     <script type="module">
-      import { register } from "./js/auth.mjs";
+      import { login, register } from "./js/auth.mjs";
       const form = document.getElementById("signupForm");
       const nome = document.getElementById("nome");
       const email = document.getElementById("email");
       const senha = document.getElementById("senha");
       const confirmarSenha = document.getElementById("confirmarSenha");
       const feedback = document.getElementById("feedback");
+      const submitButton = form.querySelector('button[type="submit"]');
 
       function validatePasswordConfirmation() {
         confirmarSenha.setCustomValidity(
@@ -96,16 +99,28 @@
         if (!form.reportValidity()) return;
         feedback.textContent = "";
         feedback.className = "feedback";
+        submitButton.disabled = true;
+        let cadastroConcluido = false;
         try {
           await register(nome.value, email.value, senha.value);
+          cadastroConcluido = true;
+          await login(email.value, senha.value);
           feedback.textContent =
-            "Cadastro realizado! Redirecionando para o login...";
+            "Conta criada! Redirecionando para seus gastos...";
           feedback.className = "feedback success";
           window.setTimeout(() => {
-            window.location.href = "login.html";
-          }, 1500);
+            window.location.replace("tela2.html");
+          }, 700);
         } catch (err) {
-          showApiError(err);
+          if (cadastroConcluido) {
+            feedback.textContent =
+              "Conta criada, mas não foi possível entrar automaticamente. Acesse a página de login.";
+            feedback.className = "feedback error";
+          } else {
+            showApiError(err);
+          }
+        } finally {
+          submitButton.disabled = false;
         }
       });
     </script>

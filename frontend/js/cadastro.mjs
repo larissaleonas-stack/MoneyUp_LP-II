@@ -6,6 +6,22 @@ if (!botao) {
 
 let selectedCategoriaId = null;
 let selectedFormaPagamentoId = null;
+const imagemInput = document.getElementById("imagem");
+const imagemPreview = document.getElementById("imagemPreview");
+const dataInput = document.getElementById("data");
+
+if (dataInput) {
+  const hoje = new Date();
+  hoje.setMinutes(hoje.getMinutes() - hoje.getTimezoneOffset());
+  dataInput.value = hoje.toISOString().slice(0, 10);
+}
+
+imagemInput?.addEventListener("change", () => {
+  const file = imagemInput.files?.[0];
+  if (!imagemPreview) return;
+  imagemPreview.hidden = !file;
+  if (file) imagemPreview.src = URL.createObjectURL(file);
+});
 
 async function carregarOpcoes() {
   try {
@@ -135,7 +151,14 @@ async function carregarParaEdicao(id) {
 
     document.getElementById("nome").value = gasto.nome;
     document.getElementById("valor").value = gasto.valor;
+    if (dataInput && gasto.data) {
+      dataInput.value = new Date(gasto.data).toISOString().slice(0, 10);
+    }
     document.getElementById("usuario").value = gasto.usuario?.nome ?? "";
+    if (gasto.imagem && imagemPreview) {
+      imagemPreview.src = `http://localhost:3000${gasto.imagem}`;
+      imagemPreview.hidden = false;
+    }
 
     const { categorias, formas } = await carregarOpcoes();
 
@@ -194,6 +217,7 @@ botao.addEventListener("click", async () => {
 
   if (
     !nome ||
+    !dataInput?.value ||
     Number.isNaN(valor) ||
     !usuario ||
     Number.isNaN(categoriaId) ||
@@ -223,6 +247,7 @@ botao.addEventListener("click", async () => {
         valor,
         categoriaId,
         formaPagamentoId,
+        data: dataInput.value,
       }),
     });
 
@@ -230,6 +255,25 @@ botao.addEventListener("click", async () => {
       const data = await response.json().catch(() => null);
       showMessage(data?.error ?? "Erro ao salvar gasto", true);
       return;
+    }
+
+    const savedGasto = await response.json();
+    const imagem = imagemInput?.files?.[0];
+    if (imagem) {
+      const formData = new FormData();
+      formData.append("arquivo", imagem);
+      const uploadResponse = await authFetch(
+        `http://localhost:3000/gastos/${savedGasto.id}/imagem`,
+        { method: isEdit ? "PUT" : "POST", body: formData },
+      );
+      if (!uploadResponse.ok) {
+        const data = await uploadResponse.json().catch(() => null);
+        showMessage(
+          data?.error ?? "Gasto salvo, mas houve erro no envio da imagem",
+          true,
+        );
+        return;
+      }
     }
 
     showMessage(

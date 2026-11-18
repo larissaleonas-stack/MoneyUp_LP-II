@@ -202,6 +202,26 @@ input[type="hidden"] {
   display: none;
 }
 
+#imagemPreview {
+  width: min(100%, 320px);
+  max-height: 240px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-strong);
+}
+
+.expense-image {
+  display: block;
+  width: min(100%, 360px);
+  max-height: 280px;
+  margin: 12px 0;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
 input:focus,
 select:focus {
   border-color: rgba(108, 99, 255, 0.45);
@@ -265,6 +285,46 @@ select:focus {
 .list-items {
   display: grid;
   gap: 16px;
+}
+
+.statement-filters {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(100px, 0.6fr) auto;
+  align-items: end;
+  gap: 10px 14px;
+}
+
+.statement-filters .field {
+  min-width: 0;
+}
+
+.statement-filters button {
+  white-space: nowrap;
+  min-height: 48px;
+}
+
+.statement-summary {
+  margin: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+}
+
+.statement-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#compartilharStatus {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.statement-print-title {
+  display: none;
 }
 
 .empty-message {
@@ -338,6 +398,14 @@ select:focus {
 }
 
 @media (max-width: 540px) {
+  .statement-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(90px, 0.7fr);
+  }
+
+  .statement-filters button {
+    grid-column: 1 / -1;
+  }
+
   .card {
     padding: 24px;
   }
@@ -346,5 +414,55 @@ select:focus {
   .nav-actions {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .statement-actions {
+    justify-content: stretch;
+  }
+
+  .statement-actions button {
+    flex: 1 1 140px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #extratoImprimivel,
+  #extratoImprimivel * {
+    visibility: visible !important;
+  }
+
+  #extratoImprimivel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    color: #111;
+    background: #fff;
+  }
+
+  .statement-print-title {
+    display: block;
+    margin: 0 0 12px;
+    font-size: 20pt;
+  }
+
+  .expense-card {
+    break-inside: avoid;
+    border: 1px solid #bbb;
+    background: #fff;
+    box-shadow: none;
+  }
+
+  .expense-actions,
+  .expense-image {
+    display: none !important;
   }
 }

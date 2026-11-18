@@ -101,6 +101,34 @@ No cadastro, JavaScript verifica a confirmação de senha com `setCustomValidity
 
 A validação no navegador melhora o retorno imediato, mas não protege o sistema: o cliente pode ser alterado ou ignorado. As mesmas regras precisam existir na API para proteger o fluxo e as restrições do banco, como a unicidade do e-mail, preservam a integridade mesmo diante de requisições concorrentes.
 
+## 6. Extensões atuais do projeto
+
+Além da validação e do e-mail originais da atividade B3.2, o projeto passou a incluir:
+
+- Cadastro com login automático: `frontend/cadastro.html` cria a conta, chama `login()` e abre `frontend/tela2.html`.
+- Upload protegido de comprovantes com Multer em `src/middlewares/uploadImage.ts`.
+- Campos opcionais no gasto: `imagem` e `data` em `prisma/schema.prisma`.
+- Extrato mensal por `mes` e `ano` em `src/schemas/gastoSchemas.ts` e `src/models/gastoModel.ts`.
+- Data exibida no padrão brasileiro `dd/mm/aaaa` no frontend.
+- Download real de PDF por `GET /gastos/extrato.pdf?mes=11&ano=2026` usando PDFKit.
+- Compartilhamento do texto do extrato ou cópia da área de transferência no navegador.
+
+## 7. Estrutura de demonstração atual
+
+```text
+Cadastro -> Login automático -> Cadastro de gasto -> Comprovante -> Extrato mensal -> PDF
+```
+
+Arquivos da demonstração:
+
+- `frontend/cadastro.html`: cadastro e entrada automática.
+- `frontend/tela2.html` e `frontend/js/cadastro.mjs`: gasto, data e comprovante.
+- `frontend/tela3.html` e `frontend/js/lista.mjs`: filtro mensal, total, compartilhamento e download.
+- `src/routes/gastoRoutes.ts`: rotas JSON, imagem e PDF.
+- `docs/upload.md`: requisitos e implementação do upload.
+- `docs/extrato.md`: implementação e teste do extrato mensal.
+- `GUIA_TESTE_PASSO_A_PASSO.md`: preparação e demonstração prática.
+
 ## Execução e demonstração
 
 ```bash
@@ -121,6 +149,6 @@ Para a demonstração manual, executar as requisições da seção B3.2 em `requ
 
 ## Verificação realizada
 
-Na verificação final, o build TypeScript passou e os dois arquivos de teste passaram, totalizando 14 testes. O teste de integração confirma que a falha SMTP não interrompe o cadastro e que o e-mail não é tentado quando o endereço já está cadastrado.
+Na verificação final, o schema Prisma foi validado, o TypeScript foi compilado e os arquivos de integração passaram em banco SQLite descartável. A suíte atual contém 20 testes: 15 testes de gastos/upload/extrato/PDF e 5 testes de validação de autenticação.
 
-O fluxo Ethereal também foi demonstrado manualmente: o terminal imprimiu a URL de prévia e a mensagem foi aberta no navegador, mostrando o assunto, destinatário e conteúdo de boas-vindas em HTML. A versão em texto simples está disponível na aba correspondente da prévia.
+Os testes específicos confirmam o filtro mensal por `mes` e `ano`, a assinatura `%PDF` e o cabeçalho `Content-Disposition` do arquivo baixado.

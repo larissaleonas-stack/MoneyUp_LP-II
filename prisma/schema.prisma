@@ -55,6 +55,10 @@ model Gasto {
 
   formaPagamentoId Int
 
+  imagem String?
+
+  data DateTime?
+
   usuario Usuario @relation(fields: [usuarioId], references: [id])
 
   categoria Categoria @relation(fields: [categoriaId], references: [id])

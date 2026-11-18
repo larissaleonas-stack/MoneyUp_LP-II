@@ -28,7 +28,55 @@
           ></div>
         </div>
 
-        <div id="lista" class="list-items"></div>
+        <form id="extratoFiltros" class="statement-filters">
+          <label class="field" for="mesExtrato">
+            Mês
+            <select id="mesExtrato" required></select>
+          </label>
+          <label class="field" for="anoExtrato">
+            Ano
+            <input
+              id="anoExtrato"
+              type="number"
+              min="1900"
+              max="9999"
+              required
+            />
+          </label>
+          <button class="button primary" type="submit">
+            Consultar extrato
+          </button>
+        </form>
+        <div class="statement-actions">
+          <button
+            id="salvarPdfBtn"
+            class="button secondary"
+            type="button"
+            disabled
+            title="Baixa o extrato do mês selecionado em PDF"
+          >
+            Salvar em PDF
+          </button>
+          <button
+            id="compartilharBtn"
+            class="button outline"
+            type="button"
+            disabled
+          >
+            Compartilhar
+          </button>
+          <span id="compartilharStatus" role="status" aria-live="polite"></span>
+        </div>
+
+        <section id="extratoImprimivel">
+          <h2 class="statement-print-title">Extrato de gastos</h2>
+          <p
+            id="extratoResumo"
+            class="statement-summary"
+            aria-live="polite"
+          ></p>
+          <div id="lista" class="list-items"></div>
+        </section>
       </section>
     </main>
 
