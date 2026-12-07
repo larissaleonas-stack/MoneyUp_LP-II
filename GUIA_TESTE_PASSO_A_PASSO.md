@@ -70,6 +70,16 @@ Remove-Item Env:DATABASE_URL
 
 Os testes usam um banco descartável e verificam autenticação, upload, substituição de imagem, validação do mês/ano e filtragem do extrato. Evite apontar `DATABASE_URL` de teste para um banco com dados importantes.
 
+## 6. Executar todos os testes com um comando
+
+Para facilitar a execução de todos os testes, você pode usar o seguinte comando:
+
+```powershell
+npm run test:all
+```
+
+Este comando executa as verificações de build, validação do Prisma e todos os testes automatizados em sequência.
+
 ## Referências
 
 - [docs/upload.md](docs/upload.md): requisitos e implementação do comprovante.

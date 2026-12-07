@@ -152,3 +152,37 @@ Para a demonstração manual, executar as requisições da seção B3.2 em `requ
 Na verificação final, o schema Prisma foi validado, o TypeScript foi compilado e os arquivos de integração passaram em banco SQLite descartável. A suíte atual contém 20 testes: 15 testes de gastos/upload/extrato/PDF e 5 testes de validação de autenticação.
 
 Os testes específicos confirmam o filtro mensal por `mes` e `ano`, a assinatura `%PDF` e o cabeçalho `Content-Disposition` do arquivo baixado.
+
+## 8. Testes automatizados B4.2
+
+A atividade B4.2 foi implementada em quatro níveis:
+
+- Unitários: Zod, `HttpError` e regras isoladas — 11 testes.
+- Front-end com jsdom e mocks: token, login, registro e `Authorization` — 4 testes.
+- API com Supertest: cadastro, login, `/me`, gastos, upload, PDF, filtros e autorização — 25 testes.
+- Ponta a ponta com Playwright: cadastro, login automático, gasto, extrato e PDF no Chromium — 1 fluxo.
+
+Arquivos principais:
+
+- `tests/unit/`
+- `tests/frontend/`
+- `tests/gastos.test.ts`
+- `tests/auth-validation.test.ts`
+- `tests/e2e/complete-flow.spec.ts`
+- `vitest.config.ts`
+- `playwright.config.ts`
+- `docs/testes-b42.md`
+
+Scripts:
+
+```powershell
+npm run test:unit
+npm run test:frontend
+npm run test:api
+npm run test:e2e
+npm test
+```
+
+A cobertura Vitest consolidada é de 40 testes. Incluindo o fluxo Playwright separado, o projeto possui 41 verificações aprovadas.
+
+**Observação:** Os 20 testes mencionados na fase anterior da cobertura foram mantidos para referência e comparação de evolução dos testes automatizados.

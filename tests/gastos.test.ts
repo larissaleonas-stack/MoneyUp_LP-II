@@ -311,4 +311,69 @@ describe("Gastos API (integração)", () => {
       .set("Authorization", authorization);
     expect(res.status).toBe(200);
   });
+
+  it("rejeita acesso protegido ao /me sem token", async () => {
+    const res = await request(app).get("/me");
+    expect(res.status).toBe(401);
+  });
+
+  it("aceita /me com token válido", async () => {
+    const res = await request(app)
+      .get("/me")
+      .set("Authorization", authorization);
+    expect(res.status).toBe(200);
+    expect(res.body.user.email).toBe(registeredEmail);
+  });
+
+  it("rejeita login com senha inválida", async () => {
+    const res = await request(app).post("/auth/login").send({
+      email: registeredEmail,
+      senha: "SenhaIncorreta123",
+    });
+    expect(res.status).toBe(401);
+  });
+
+  it("bloqueia usuário que não é dono do gasto", async () => {
+    const ownerGasto = await request(app)
+      .post("/gastos")
+      .set("Authorization", authorization)
+      .send({
+        nome: "Gasto para ownership",
+        valor: 77,
+        categoriaId,
+        formaPagamentoId,
+        data: "2026-11-18",
+      });
+    expect(ownerGasto.status).toBe(201);
+
+    const ownerGastoId = ownerGasto.body.id;
+
+    const otherEmail = `outro-${Date.now()}@example.com`;
+    const register = await request(app).post("/auth/register").send({
+      nome: "Outro Usuário",
+      email: otherEmail,
+      senha: "SenhaSegura123",
+    });
+    expect(register.status).toBe(201);
+
+    const login = await request(app).post("/auth/login").send({
+      email: otherEmail,
+      senha: "SenhaSegura123",
+    });
+    expect(login.status).toBe(200);
+
+    const res = await request(app)
+      .put(`/gastos/${ownerGastoId}`)
+      .set("Authorization", `Bearer ${login.body.token}`)
+      .send({ valor: 99 });
+
+    expect(res.status).toBe(403);
+
+    await prisma.gasto.delete({ where: { id: ownerGastoId } });
+  });
+
+  it("rejeita download PDF sem autenticação", async () => {
+    const res = await request(app).get("/gastos/extrato.pdf?mes=11&ano=2026");
+    expect(res.status).toBe(401);
+  });
 });

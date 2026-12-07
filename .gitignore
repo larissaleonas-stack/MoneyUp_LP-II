@@ -35,3 +35,10 @@ pnpm-debug.log*
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Playwright reports and artifacts
+playwright-report/
+test-results/
+
+# Vitest coverage report
+coverage/
